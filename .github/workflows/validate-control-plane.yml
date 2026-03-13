@@ -1,5 +1,8 @@
 name: validate-control-plane
+
 on:
+  push:
+    branches: [ master, main ]
   pull_request:
   workflow_dispatch:
 
@@ -8,13 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: YAML/Script sanity
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install YAML parser
+        run: pip install pyyaml
+
+      - name: YAML sanity
         run: |
           python - <<'PY'
-import glob, yaml
-for f in glob.glob('**/*.yaml', recursive=True):
-  with open(f) as fp:
-    list(yaml.safe_load_all(fp))
-print('YAML OK')
-PY
-          bash -n scripts/collect/*.sh scripts/checks/*.sh scripts/remediation/*.sh
+          import glob, yaml
+          for f in glob.glob('**/*.yaml', recursive=True):
+              with open(f, 'r', encoding='utf-8') as fp:
+                  list(yaml.safe_load_all(fp))
+          print('YAML OK')
+          PY
+
+      - name: Shell syntax checks
+        run: bash -n scripts/collect/*.sh scripts/checks/*.sh scripts/remediation/*.sh
