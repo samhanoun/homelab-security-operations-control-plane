@@ -1,0 +1,20 @@
+name: validate-control-plane
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: YAML/Script sanity
+        run: |
+          python - <<'PY'
+import glob, yaml
+for f in glob.glob('**/*.yaml', recursive=True):
+  with open(f) as fp:
+    list(yaml.safe_load_all(fp))
+print('YAML OK')
+PY
+          bash -n scripts/collect/*.sh scripts/checks/*.sh scripts/remediation/*.sh

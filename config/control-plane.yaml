@@ -1,0 +1,24 @@
+environment:
+  name: homelab-prod
+  timezone: Europe/Paris
+
+targets:
+  proxmox:
+    endpoint: "https://proxmox.local:8006"
+    node: "pve"
+  k3s:
+    context: "k3s"
+    namespace_scope: "all"
+  hosts:
+    - name: openclaw-vm
+      ssh: "test@openclaw-vm"
+
+security:
+  require_approval_for_remediation: true
+  approval_token_file: "./config/approval.token"
+  critical_files:
+    - "/home/test/.openclaw/openclaw.json"
+    - "/home/test/.openclaw/workspace/SOUL.md"
+    - "/home/test/.openclaw/workspace/AGENTS.md"
+  findings_output: "./dashboards/technical/latest-findings.json"
+  executive_output: "./dashboards/executive/latest-summary.md"
